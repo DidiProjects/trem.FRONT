@@ -8,6 +8,8 @@ import { ServicesPage } from '@/pages/ServicesPage'
 import { TasksPage } from '@/pages/TasksPage'
 import { AdminAppsPage } from '@/pages/admin/AdminAppsPage'
 import { AdminServicesPage } from '@/pages/admin/AdminServicesPage'
+import { RemoteRoute } from '@/remotes/RemoteRoute'
+import { remotes } from '@/remotes/registry'
 import { AnonymousOnly, RequireAdmin, RequireAuth } from './guards'
 import { productRoutes } from './productRoutes'
 
@@ -26,6 +28,9 @@ export function AppRoutes() {
           <Route path="/servicos" element={<ServicesPage />} />
           <Route path="/tarefas" element={<TasksPage />} />
           {productRoutes()}
+          {remotes().map((remote) => (
+            <Route key={remote.id} path={`${remote.basePath}/*`} element={<RemoteRoute remote={remote} />} />
+          ))}
           <Route path="/account/*" element={<AccountPage />} />
           <Route element={<RequireAdmin />}>
             <Route path="/admin/services" element={<AdminServicesPage />} />

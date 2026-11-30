@@ -17,10 +17,10 @@ export function json(body: unknown, status = 200, headers: Record<string, string
 }
 
 /** An unsigned JWT-shaped token: the front only reads `exp` and `username`. */
-export function fakeToken(username = 'ana', minutes = 15): string {
+export function fakeToken(username = 'ana', minutes = 15, claims: object = {}): string {
   const encode = (value: object) => btoa(JSON.stringify(value)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_')
   const exp = Math.floor(Date.now() / 1000) + minutes * 60
-  return `${encode({ alg: 'none' })}.${encode({ sub: '1', username, exp })}.sig`
+  return `${encode({ alg: 'none' })}.${encode({ sub: '1', username, preferred_username: username, exp, ...claims })}.sig`
 }
 
 export const ISSUER = 'https://auth.example/application/o/trem/'

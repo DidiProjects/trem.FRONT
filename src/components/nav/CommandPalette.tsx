@@ -9,6 +9,7 @@ import { groupVars } from '@/products/groupVars'
 import { groupsFor, toolsOf } from '@/products/registry'
 import type { ProductGroup } from '@/products/types'
 import { fold } from '@/utils/text'
+import { hrefOf, useRemoteProducts } from '@/remotes/useRemoteProducts'
 import { ACCOUNT_PAGES, ADMIN_PAGES, PAGES, SHORTCUTS, visible } from './links'
 
 interface Item {
@@ -32,6 +33,7 @@ function useSections(): Section[] {
   const catalog = useCatalog()
   const services = catalog.result.state === 'ready' ? catalog.result.data : null
   const permissions = user?.permissions
+  const remoteProducts = useRemoteProducts()
 
   return useMemo(() => {
     const products: Item[] = groupsFor(permissions).flatMap((group) => [
@@ -45,6 +47,17 @@ function useSections(): Section[] {
         words: `${tool.label} ${group.label} ${tool.description} ${tool.keywords ?? ''}`,
       })),
     ])
+    const remoteItems: Item[] = remoteProducts.flatMap((product) => {
+      const { manifest } = product
+      const links = [...manifest.menu, ...manifest.commands, ...(product.admin ? manifest.adminMenu : [])]
+      return links.map((link) => ({
+        id: `remote:${manifest.id}:${link.label}`,
+        label: link.label,
+        detail: manifest.label,
+        to: hrefOf(product, link),
+        words: `${link.label} ${manifest.label} ${link.keywords ?? ''}`,
+      }))
+    })
     const servers: Item[] = (services ?? []).map((s) => ({
       id: `service:${s.slug}`,
       label: s.name,
@@ -68,12 +81,12 @@ function useSections(): Section[] {
       words: `${p.label} ${p.keywords ?? ''}`,
     }))
     return [
-      { title: 'Produtos', items: products },
+      { title: 'Produtos', items: [...products, ...remoteItems] },
       { title: 'Serviços', items: servers },
       { title: 'Páginas', items: pages },
       { title: 'Ações', items: actions },
     ]
-  }, [permissions, services])
+  }, [permissions, services, remoteProducts])
 }
 
 function filter(sections: Section[], query: string): Section[] {
