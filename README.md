@@ -16,6 +16,11 @@ npm start                     # http://localhost:3004
 ```
 
 The front calls trem.API directly at `VITE_API_URL` (default `http://localhost:3002`).
+
+It is also the host of Module Federation remotes (`src/remotes/`): with `VITE_REMOTE_SCRIPTS`
+(the serverScripts portal's `remoteEntry.js`, e.g. `http://localhost:3014/remoteEntry.js`) and
+`VITE_SCRIPTS_API_URL` (its API), the Scripts product shows for accounts in its groups, read from
+the authentik token, and mounts at `/scripts/*`. Without them the product is simply not there.
 trem.API must list the front's origin in `CORS_ORIGINS` (`http://localhost:3004` in
 development).
 

@@ -12,6 +12,8 @@ import { groupVars } from '@/products/groupVars'
 import { groupsFor, toolsOf } from '@/products/registry'
 import { visuallyHidden } from '@/utils/a11y'
 import { isActive, useTasks } from '@/products/tasks/store'
+import { RemoteNav } from '@/remotes/RemoteNav'
+import { useRemoteProducts } from '@/remotes/useRemoteProducts'
 import { ACCOUNT_PAGES, ADMIN_PAGES, PAGES, TASKS_PATH, visible, type PageLink } from './links'
 
 interface Props {
@@ -67,6 +69,7 @@ export function Sidebar({ onNavigate, onSearch }: Props) {
   const services = catalog.result.state === 'ready' ? catalog.result.data : []
   const admin = visible(ADMIN_PAGES, user?.permissions)
   const running = useTasks().filter(isActive).length
+  const remoteProducts = useRemoteProducts()
 
   return (
     <Box component="nav" aria-label="Navegação principal" sx={{ px: 1.5, py: 2, display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
@@ -104,7 +107,7 @@ export function Sidebar({ onNavigate, onSearch }: Props) {
         ))}
       </List>
 
-      {groups.length > 0 && (
+      {(groups.length > 0 || remoteProducts.length > 0) && (
         <section aria-labelledby="nav-products">
           <Heading id="nav-products">Produtos</Heading>
           <List dense disablePadding sx={{ display: 'grid', gap: 0.25 }}>
@@ -133,6 +136,7 @@ export function Sidebar({ onNavigate, onSearch }: Props) {
                 </Box>
               )
             })}
+            <RemoteNav onNavigate={onNavigate} />
           </List>
         </section>
       )}

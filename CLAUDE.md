@@ -45,6 +45,12 @@ que é armadilha **deste** repositório.
   menu, Ctrl K e Home saem do registro. Página importada direto cria ciclo com
   `registry.ts`.
 
+- **Produtos remotos (Module Federation) em `src/remotes/`**: entram pelo `VITE_REMOTE_*` e
+  aparecem pelos grupos lidos do **token** (`claims.ts`), não pelo `/me`: a trem.API só guarda
+  os grupos que são permissões dela, então `exec-proj-*` não chega pelo `/me`. Quem decide de
+  verdade é a API do produto. O `App` do remoto é `lazy` criado no registro (criar dentro do
+  componente o React Compiler recusa).
+
 - **Dados da API num componente: `useLoad`** (`src/hooks/useLoad.ts`). Ele só faz setState
   no `.then`, o que a regra do React Compiler aceita; não chamar setState síncrono em effect.
 
