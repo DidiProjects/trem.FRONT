@@ -54,6 +54,8 @@ jobs:
           build-args: |
             VITE_API_URL=${{ vars.TREM_API_URL }}
             VITE_OIDC_ISSUER=${{ vars.OIDC_ISSUER }}
+            VITE_REMOTE_SCRIPTS=${{ vars.REMOTE_SCRIPTS }}
+            VITE_SCRIPTS_API_URL=${{ vars.SCRIPTS_API_URL }}
           tags: |
             ${{ steps.image.outputs.name }}:latest
             ${{ steps.image.outputs.name }}:${{ github.sha }}

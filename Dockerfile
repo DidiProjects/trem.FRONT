@@ -7,8 +7,12 @@ RUN npm ci
 COPY . .
 ARG VITE_API_URL
 ARG VITE_OIDC_ISSUER
+# The serverScripts portal (remoteEntry.js) and its API: both or neither (then no Scripts product).
+ARG VITE_REMOTE_SCRIPTS
+ARG VITE_SCRIPTS_API_URL
 RUN case "$VITE_API_URL" in https://*) ;; *) echo "VITE_API_URL must be trem.API's https origin"; exit 1;; esac \
  && case "$VITE_OIDC_ISSUER" in https://*) ;; *) echo "VITE_OIDC_ISSUER must be authentik's trem issuer"; exit 1;; esac \
+ && case "$VITE_REMOTE_SCRIPTS$VITE_SCRIPTS_API_URL" in "") ;; https://*https://*) ;; *) echo "VITE_REMOTE_SCRIPTS and VITE_SCRIPTS_API_URL must both be https, or both empty"; exit 1;; esac \
  && npm run build
 
 # Runs as an unprivileged user on 8080; the deploy keeps the root filesystem read-only.
