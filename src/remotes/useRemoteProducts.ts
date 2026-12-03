@@ -44,3 +44,13 @@ export function useRemoteProducts(): RemoteProduct[] {
 export function hrefOf(product: RemoteProduct, link: RemoteLink): string {
   return `${product.manifest.basePath}/${link.path}`
 }
+
+/** Whether `pathname` is one of a product's full-bleed pages (RemoteManifest.fullBleed). */
+export function isFullBleed(products: RemoteProduct[], pathname: string): boolean {
+  return products.some(({ manifest }) =>
+    (manifest.fullBleed ?? []).some((path) => {
+      const page = `${manifest.basePath}/${path}`
+      return pathname === page || pathname.startsWith(`${page}/`)
+    }),
+  )
+}
