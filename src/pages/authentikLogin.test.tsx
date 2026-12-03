@@ -77,8 +77,16 @@ describe('login through authentik', () => {
     expect(pending.verifier.length).toBeGreaterThan(40)
   })
 
+  it('a page asked for without a session comes back whole, fragment included', async () => {
+    fakeApi({})
+    renderAt('/servicos?aba=1#convite-t0k3n')
+
+    await waitFor(() => expect(leaveTo).toHaveBeenCalledTimes(1))
+    expect(JSON.parse(sessionStorage.getItem(PENDING)!).returnTo).toBe('/servicos?aba=1#convite-t0k3n')
+  })
+
   it('the callback trades the code, opens the session and returns to the page asked for', async () => {
-    sessionStorage.setItem(PENDING, JSON.stringify({ state: 's1', verifier: 'v'.repeat(64), returnTo: '/servicos' }))
+    sessionStorage.setItem(PENDING, JSON.stringify({ state: 's1', verifier: 'v'.repeat(64), returnTo: '/servicos#t0k3n' }))
     const access = fakeToken()
     const { api, tokenCalls } = withAuthentik(fakeApi({ 'GET /me': () => json(ME) }), () =>
       json({ access_token: access, refresh_token: 'r1', id_token: 'id1' }),
@@ -86,6 +94,7 @@ describe('login through authentik', () => {
     renderAt('/auth/callback?code=c1&state=s1')
 
     await waitFor(() => expect(window.location.pathname).toBe('/servicos'))
+    expect(window.location.hash).toBe('#t0k3n')
     expect(tokenCalls).toEqual([
       expect.objectContaining({ grant_type: 'authorization_code', code: 'c1', code_verifier: 'v'.repeat(64), client_id: 'trem' }),
     ])
