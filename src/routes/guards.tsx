@@ -16,8 +16,11 @@ export function RequireAuth() {
   const { status } = useAuth()
   const location = useLocation()
   if (status === 'loading' || status === 'unavailable') return <Pending />
-  // With the query: /sso?request=… must come back whole after the login.
-  if (status === 'anonymous') return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
+  // With the query and the fragment: /sso?request=… must come back whole after the login, and a
+  // remote's invitation link carries its token after # (never sent to a server).
+  if (status === 'anonymous') {
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search + location.hash }} />
+  }
   return <Outlet />
 }
 
