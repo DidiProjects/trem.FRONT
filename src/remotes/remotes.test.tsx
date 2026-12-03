@@ -149,3 +149,13 @@ describe('token claims', () => {
     expect(claimsOf(null)).toBeNull()
   })
 })
+
+test('full-bleed pages: the ones a manifest names, and the pages below them', async () => {
+  const { isFullBleed } = await import('./useRemoteProducts')
+  const product = { manifest: { basePath: '/scripts', fullBleed: ['arquivos'] } } as unknown as Parameters<typeof isFullBleed>[0][number]
+  expect(isFullBleed([product], '/scripts/arquivos')).toBe(true)
+  expect(isFullBleed([product], '/scripts/arquivos/x')).toBe(true)
+  expect(isFullBleed([product], '/scripts/arquivos-velhos')).toBe(false)
+  expect(isFullBleed([product], '/scripts/sessoes')).toBe(false)
+  expect(isFullBleed([{ manifest: { basePath: '/scripts' } } as never], '/scripts/arquivos')).toBe(false)
+})

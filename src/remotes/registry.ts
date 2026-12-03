@@ -25,6 +25,9 @@ export interface RemoteManifest {
   adminMenu: RemoteLink[]
   adminWhen: (groups: readonly string[], mfa: boolean) => boolean
   commands: RemoteLink[]
+  /** Pages (paths under basePath, and below them) that take the whole content area, without the
+   * max width and padding of a reading page: a file explorer, a board. Optional in contract 1. */
+  fullBleed?: string[]
 }
 
 export interface ShellContext {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
+import { isFullBleed, useRemoteProducts } from '@/remotes/useRemoteProducts'
 import { AppBar, Avatar, Box, Divider, Drawer, IconButton, ListItemIcon, Menu, MenuItem, Toolbar, Tooltip, Typography, useMediaQuery } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
 import Logout from '@mui/icons-material/Logout'
@@ -24,6 +25,7 @@ export function AppLayout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  const fullBleed = isFullBleed(useRemoteProducts(), pathname)
   const catalog = useLoad(hubApi.catalog)
   useTaskRunner(user?.id)
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
@@ -106,7 +108,7 @@ export function AppLayout() {
           </Drawer>
         )}
 
-        <Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        <Box sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', height: fullBleed ? '100dvh' : undefined }}>
           <AppBar position="sticky" color="inherit" elevation={0} sx={{ borderBottom: 1, borderColor: 'divider' }}>
             <Toolbar sx={{ gap: 1 }}>
               <IconButton
@@ -184,7 +186,11 @@ export function AppLayout() {
             id="conteudo"
             ref={mainRef}
             tabIndex={-1}
-            sx={{ flexGrow: 1, outline: 'none', px: { xs: 2, sm: 3, lg: 5 }, py: { xs: 3, sm: 4 }, width: '100%', maxWidth: 1280, mx: 'auto', boxSizing: 'border-box' }}
+            sx={
+              fullBleed
+                ? { flexGrow: 1, outline: 'none', width: '100%', minHeight: 0, display: 'flex', flexDirection: 'column' }
+                : { flexGrow: 1, outline: 'none', px: { xs: 2, sm: 3, lg: 5 }, py: { xs: 3, sm: 4 }, width: '100%', maxWidth: 1280, mx: 'auto', boxSizing: 'border-box' }
+            }
           >
             <Outlet />
           </Box>
