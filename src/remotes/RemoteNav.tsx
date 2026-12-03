@@ -41,7 +41,7 @@ export function RemoteNav({ onNavigate }: { onNavigate?: () => void }) {
               <ListItemText primary={manifest.label} slotProps={{ primary: { sx: { fontWeight: 700 } } }} />
             </ListItemButton>
             {open && (
-              <List dense disablePadding aria-label={`Páginas de ${manifest.label}`} sx={{ pl: 5.5, pb: 0.75 }}>
+              <List dense disablePadding aria-label={`Páginas de ${manifest.label}`} sx={{ pl: 5.5, pt: 0.5, pb: 0.75, display: 'grid', gap: 0.5 }}>
                 {links.map((link) => {
                   const Icon = link.icon ? ICONS[link.icon] : manifest.adminMenu.includes(link) ? AdminPanelSettingsOutlined : undefined
                   return (

@@ -125,7 +125,7 @@ export function Sidebar({ onNavigate, onSearch }: Props) {
                     <ListItemText primary={group.label} slotProps={{ primary: { sx: { fontWeight: 700 } } }} />
                   </ListItemButton>
                   {open && (
-                    <List dense disablePadding aria-label={`Ferramentas de ${group.label}`} sx={{ pl: 5.5, pb: 0.75 }}>
+                    <List dense disablePadding aria-label={`Ferramentas de ${group.label}`} sx={{ pl: 5.5, pt: 0.5, pb: 0.75, display: 'grid', gap: 0.5 }}>
                       {toolsOf(group).map((tool) => (
                         <ListItemButton key={tool.id} component={NavLink} to={tool.path} onClick={onNavigate} sx={{ ...itemSx, minHeight: 36, py: 0.25 }}>
                           <ListItemText primary={tool.label} slotProps={{ primary: { sx: { fontWeight: 'inherit', fontSize: 14 } } }} />
