@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>trem — Padrão de mercado</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#111827}a:hover{color:#2563EB}
+</style>
+</helmet>
+<div style="width:100%;min-height:840px;box-sizing:border-box;display:flex;background:#FAFAFA;color:#111827;font-family:Inter,system-ui,sans-serif;font-size:15px">
+  <nav aria-label="Universos" style="width:64px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 0;background:#fff;border-right:1px solid #E5E7EB">
+    <div style="width:32px;height:32px;border-radius:8px;background:#111827;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;margin-bottom:12px">t</div>
+    <sc-for list="{{blocks}}" as="b" hint-placeholder-count="3">
+      <div style="display:flex;flex-direction:column;gap:4px;padding:6px 0 10px">
+        <sc-for list="{{b.items}}" as="u" hint-placeholder-count="3">
+          <a href="#" aria-label="{{u.name}}" style="{{u.cell}}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{u.d}}"></path></svg>
+          </a>
+        </sc-for>
+      </div>
+    </sc-for>
+  </nav>
+  <aside style="width:208px;flex:none;padding:20px 12px;border-right:1px solid #E5E7EB;display:flex;flex-direction:column;gap:2px;background:#fff">
+    <strong style="font-size:15px;margin:0 0 10px 10px">PDF</strong>
+    <a href="#" style="padding:8px 10px;border-radius:6px;background:#EFF6FF;color:#1D4ED8;text-decoration:none;font-weight:600">Juntar</a>
+    <a href="#" style="padding:8px 10px;text-decoration:none;color:#374151">Escolher páginas</a>
+    <a href="#" style="padding:8px 10px;text-decoration:none;color:#374151">Separar páginas</a>
+    <a href="#" style="padding:8px 10px;text-decoration:none;color:#374151">Virar imagem</a>
+    <a href="#" style="padding:8px 10px;text-decoration:none;color:#374151">Extrair texto</a>
+    <a href="#" style="padding:8px 10px;text-decoration:none;color:#374151">Extrato OFX</a>
+    <a href="#" style="padding:8px 10px;text-decoration:none;color:#374151">Proteger</a>
+    <a href="#" style="padding:8px 10px;text-decoration:none;color:#374151">Tirar senha</a>
+  </aside>
+  <main style="flex:1 1 560px;min-width:0;display:flex;flex-direction:column">
+    <header style="height:56px;display:flex;align-items:center;gap:12px;padding:0 28px;border-bottom:1px solid #E5E7EB;background:#fff">
+      <span style="color:#6B7280">PDF</span><span style="color:#D1D5DB">/</span><strong style="font-weight:600">Juntar</strong>
+      <span style="flex:1"></span>
+      <button style="height:36px;padding:0 12px;border:1px solid #E5E7EB;border-radius:8px;background:#fff;font:inherit;color:#6B7280">Buscar · Ctrl K</button>
+      <button style="height:36px;padding:0 12px;border:1px solid #E5E7EB;border-radius:8px;background:#fff;font:inherit;color:#111827">2 tarefas</button>
+    </header>
+    <section style="padding:28px;display:flex;flex-direction:column;gap:16px">
+      <h1 style="margin:0;font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-0.02em">Juntar PDFs</h1>
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <div style="flex:1 1 300px;min-height:150px;border:1px dashed #D1D5DB;border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px">
+          <strong style="font-weight:600">Arraste os arquivos ou clique para escolher</strong>
+          <span style="color:#6B7280">PDF até 100 MB</span>
+        </div>
+        <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;justify-content:space-between;padding:11px 14px;background:#fff;border:1px solid #E5E7EB;border-radius:8px"><span>contrato-aluguel.pdf</span><span style="color:#6B7280">4 págs</span></div>
+          <div style="display:flex;justify-content:space-between;padding:11px 14px;background:#fff;border:1px solid #E5E7EB;border-radius:8px"><span>comprovante-iptu.pdf</span><span style="color:#6B7280">1 pág</span></div>
+          <div style="display:flex;justify-content:space-between;padding:11px 14px;background:#fff;border:1px solid #E5E7EB;border-radius:8px"><span>vistoria-fotos.pdf</span><span style="color:#6B7280">12 págs</span></div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 18px;background:#fff;border:1px solid #E5E7EB;border-radius:12px">
+        <div style="flex:1 1 220px"><strong style="font-weight:600">Pronto</strong><div style="color:#6B7280">aluguel-completo.pdf · 17 págs · 3,2 MB</div></div>
+        <button style="height:40px;padding:0 16px;border:0;border-radius:8px;background:#2563EB;color:#fff;font:inherit;font-weight:600">Baixar</button>
+        <button style="height:40px;padding:0 14px;border:1px solid #E5E7EB;border-radius:8px;background:#fff;font:inherit">Abrir em Imagens</button>
+        <button style="height:40px;padding:0 14px;border:1px solid #E5E7EB;border-radius:8px;background:#fff;font:inherit">Resumir com IA</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+        <div style="height:170px;border-radius:12px;background:#111827;color:#F9FAFB;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px">
+          <strong style="font-weight:600">Streaming</strong>
+          <div style="display:flex;gap:8px;flex:1"><div style="flex:1;border-radius:6px;background:#374151"></div><div style="flex:1;border-radius:6px;background:#1E3A8A"></div><div style="flex:1;border-radius:6px;background:#4B5563"></div><div style="flex:1;border-radius:6px;background:#1F2937"></div></div>
+          <span style="font-size:13px;color:#9CA3AF">cartazes ilustrativos</span>
+        </div>
+        <div style="height:170px;border-radius:12px;background:#fff;border:1px solid #E5E7EB;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px">
+          <strong style="font-weight:600">Fotos</strong>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:1">
+            <div style="background:#E5E7EB;border-radius:4px"></div><div style="background:#DBEAFE;border-radius:4px"></div><div style="background:#F3F4F6;border-radius:4px"></div><div style="background:#E5E7EB;border-radius:4px"></div>
+            <div style="background:#F3F4F6;border-radius:4px"></div><div style="background:#E5E7EB;border-radius:4px"></div><div style="background:#DBEAFE;border-radius:4px"></div><div style="background:#F3F4F6;border-radius:4px"></div>
+          </div>
+        </div>
+        <div style="height:170px;border-radius:12px;background:#fff;border:1px solid #E5E7EB;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;font-size:14px">
+          <strong style="font-weight:600;font-size:15px">Servidor</strong>
+          <div style="display:flex;justify-content:space-between"><span>ana · RStudio</span><span style="color:#059669">Pronta · 2h10</span></div>
+          <div style="display:flex;justify-content:space-between"><span>trem.API · gpt-oss</span><span style="color:#D97706">Carregando</span></div>
+          <div style="height:6px;border-radius:3px;background:#F3F4F6;margin-top:auto"><div style="width:82%;height:6px;border-radius:3px;background:#2563EB"></div></div>
+          <span style="font-size:13px;color:#6B7280">18 de 22 núcleos</span>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":840}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const U = [
+      [['PDF','M6 3h8l4 4v14H6z M14 3v4h4',true],['Imagens','M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4'],['Áudio','M4 12h1 M8 8v8 M12 5v14 M16 9v6 M20 12h0'],['Vídeo','M4 6h12v12H4z M16 10l4-2v8l-4-2']],
+      [['Streaming','M3 5h18v12H3z M8 21h8 M10 9l5 3-5 3z'],['Fotos','M7 7h13v13H7z M4 4h13 M4 4v13']],
+      [['IA','M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'],['Servidor','M4 4h16v6H4z M4 14h16v6H4z M8 7h.01 M8 17h.01'],['Acesso','M8 15a4 4 0 1 1 2.8-6.9 M10.8 8.1L20 8v4h-2v2h-3']]
+    ];
+    const cell = (on) => 'width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:8px;text-decoration:none;' + (on ? 'background:#EFF6FF;color:#2563EB' : 'color:#6B7280');
+    return { blocks: U.map(b => ({ items: b.map(([name, d, on]) => ({ name, d, cell: cell(on) })) })) };
+  }
+}
+</script>
+</body>
+</html>
