@@ -377,3 +377,86 @@ describe('trem password reset screen on authentik (/if/flow/trem-recovery)', () 
     expect(leaveTo).toHaveBeenCalledWith(BACK)
   })
 })
+
+describe("an app's own authorization flow (second factor before the app)", () => {
+  const APP_SLUG = 'trem-immich-authorization'
+  const APP_QUERY = 'client_id=immich&redirect_uri=http%3A%2F%2F100.64.0.1%3A2283%2Fauth%2Flogin'
+  const APP_EXECUTOR = `/api/v3/flows/executor/${APP_SLUG}/?query=${encodeURIComponent(APP_QUERY)}`
+  const TO_APP = 'http://100.64.0.1:2283/auth/login?code=c1&state=s1'
+  const SECRET = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP'
+  const ENROLL = {
+    component: 'ak-stage-authenticator-totp',
+    config_url: `otpauth://totp/trem:ana?secret=${SECRET}&algorithm=SHA1&digits=6&period=30&issuer=trem`,
+    flow_info: { title: 'Immich' },
+  }
+
+  function fakeApp(answer: (body: Record<string, unknown> | undefined) => unknown) {
+    const posts: Record<string, unknown>[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
+        if (String(input) !== APP_EXECUTOR) throw new TypeError(`unexpected fetch: ${String(input)}`)
+        const body = typeof init.body === 'string' ? (JSON.parse(init.body) as Record<string, unknown>) : undefined
+        if (body) posts.push(body)
+        return json(answer(body))
+      }),
+    )
+    return posts
+  }
+
+  function openApp() {
+    render(
+      <StrictMode>
+        <LoginApp slug={APP_SLUG} query={APP_QUERY} />
+      </StrictMode>,
+    )
+  }
+
+  it('asks the code of a person who has one, naming the app', async () => {
+    const posts = fakeApp((body) =>
+      body ? { component: 'xak-flow-redirect', to: TO_APP } : { ...MFA, flow_info: { title: 'Immich' } },
+    )
+    openApp()
+
+    expect(await screen.findByText('Confirme que é você')).toBeInTheDocument()
+    expect(screen.getByText(/Para abrir Immich, informe o código de 6 dígitos/)).toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText('Código'), '123456')
+    await userEvent.click(screen.getByRole('button', { name: 'Verificar' }))
+
+    await waitFor(() => expect(leaveTo).toHaveBeenCalledWith(TO_APP))
+    expect(posts).toEqual([{ component: 'ak-stage-authenticator-validate', code: '123456' }])
+  })
+
+  it('enrolls an authenticator by QR code or key, then goes on to the app', async () => {
+    let tries = 0
+    const posts = fakeApp((body) => {
+      if (!body) return ENROLL
+      tries += 1
+      return tries === 1
+        ? { ...ENROLL, response_errors: { code: [{ string: 'Code does not match' }] } }
+        : { component: 'xak-flow-redirect', to: TO_APP }
+    })
+    openApp()
+
+    expect(await screen.findByText('Ative a verificação em duas etapas')).toBeInTheDocument()
+    expect(screen.getByText(/Immich pede um código do app autenticador/)).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'QR code da verificação em duas etapas' }).querySelector('svg')).not.toBeNull()
+    expect(screen.getByLabelText('Chave da verificação em duas etapas')).toHaveTextContent(
+      'JBSW Y3DP EHPK 3PXP JBSW Y3DP EHPK 3PXP',
+    )
+
+    await userEvent.type(screen.getByLabelText('Código'), '000000')
+    await userEvent.click(screen.getByRole('button', { name: 'Ativar e continuar' }))
+    expect(await screen.findByText('Código inválido. Confira o app autenticador e tente de novo.')).toBeInTheDocument()
+    expect(leaveTo).not.toHaveBeenCalled()
+
+    await userEvent.clear(screen.getByLabelText('Código'))
+    await userEvent.type(screen.getByLabelText('Código'), '123456')
+    await userEvent.click(screen.getByRole('button', { name: 'Ativar e continuar' }))
+    await waitFor(() => expect(leaveTo).toHaveBeenCalledWith(TO_APP))
+    expect(posts).toEqual([
+      { component: 'ak-stage-authenticator-totp', code: '000000' },
+      { component: 'ak-stage-authenticator-totp', code: '123456' },
+    ])
+  })
+})

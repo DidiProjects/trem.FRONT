@@ -1,9 +1,12 @@
 /** The words of each authentik flow the trem screen draws (trem.AUTH blueprints). */
-export type FlowKind = 'login' | 'sign-up' | 'recovery'
+export type FlowKind = 'login' | 'sign-up' | 'recovery' | 'app'
 
 export function flowKind(slug: string): FlowKind {
   if (slug === 'trem-enrollment') return 'sign-up'
   if (slug === 'trem-recovery') return 'recovery'
+  // An app's own authorization flow (trem.AUTH, e.g. trem-immich-authorization): the person is
+  // logged in already and only confirms a second factor before going on to the app.
+  if (slug.endsWith('-authorization')) return 'app'
   return 'login'
 }
 
@@ -33,6 +36,12 @@ export const FLOW_TEXTS: Record<FlowKind, FlowTexts> = {
       subtitle: 'Depois de confirmar o e-mail, o administrador libera os serviços da sua conta.',
       submit: 'Criar conta',
     },
+  },
+  app: {
+    identify: { title: 'Entrar', submit: 'Entrar' },
+    emailSent: [],
+    link: { title: 'Continuar', subtitle: '', submit: 'Continuar' },
+    form: { title: 'Continuar', subtitle: '', submit: 'Continuar' },
   },
   recovery: {
     identify: {
