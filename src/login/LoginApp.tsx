@@ -8,6 +8,7 @@ import { leaveTo } from '@/utils/leave'
 import { FLOW_TEXTS, flowKind } from './flowTexts'
 import { translate } from './messages'
 import { SignUpForm } from './SignUpForm'
+import { TotpSetup } from './TotpSetup'
 
 function firstError(challenge: Challenge, ...fields: string[]): string | undefined {
   for (const field of fields) {
@@ -229,10 +230,15 @@ export function LoginApp({ slug, query }: { slug: string; query: string }) {
       )
     }
     const error = firstError(challenge, 'code', 'non_field_errors')
+    const target = challenge.flow_info?.title
     return (
       <AuthLayout
-        title="Verificação em duas etapas"
-        subtitle="Abra o app autenticador e informe o código de 6 dígitos, ou um código de recuperação."
+        title={kind === 'app' ? 'Confirme que é você' : 'Verificação em duas etapas'}
+        subtitle={
+          kind === 'app' && target
+            ? `Para abrir ${target}, informe o código de 6 dígitos do app autenticador, ou um código de recuperação.`
+            : 'Abra o app autenticador e informe o código de 6 dígitos, ou um código de recuperação.'
+        }
       >
         <Stack component="form" spacing={2.5} noValidate onSubmit={(e) => send(e, { code: code.trim() })}>
           {(failure || error) && <Alert severity="error">{failure ?? error}</Alert>}
@@ -250,6 +256,19 @@ export function LoginApp({ slug, query }: { slug: string; query: string }) {
           {otherAccount}
         </Stack>
       </AuthLayout>
+    )
+  }
+
+  if (challenge.component === 'ak-stage-authenticator-totp' && challenge.config_url) {
+    return (
+      <TotpSetup
+        configUrl={challenge.config_url}
+        app={kind === 'app' ? challenge.flow_info?.title : undefined}
+        busy={busy}
+        error={failure ?? firstError(challenge, 'code', 'non_field_errors')}
+        onSubmit={(e, value) => send(e, { code: value })}
+        otherAccount={otherAccount}
+      />
     )
   }
 
