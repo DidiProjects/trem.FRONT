@@ -37,6 +37,8 @@ export interface Challenge {
   fields?: PromptField[]
   header_text?: string
   token?: string
+  /** ak-stage-authenticator-totp: the otpauth:// address of the device being enrolled. */
+  config_url?: string
 }
 
 export const FLOW_ERROR = 'O servidor de login não respondeu como esperado. Tente de novo.'
